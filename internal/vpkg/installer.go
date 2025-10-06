@@ -16,16 +16,24 @@ import (
 // Installer handles package installation and removal
 type Installer struct {
 	registryClient *RegistryClient
+	registryURL    string
 }
 
 // NewInstaller creates a new package installer
 func NewInstaller(registryURL string) *Installer {
 	return &Installer{
 		registryClient: NewRegistryClient(registryURL),
+		registryURL:    registryURL,
 	}
 }
 
-// Install installs a package with the given options
+// InstallWithDependencies installs a package and resolves its vpkg dependencies
+func (i *Installer) InstallWithDependencies(packageName string, opts InstallOptions) error {
+	resolver := NewDependencyResolver(i.registryURL)
+	return resolver.InstallWithDependencies(packageName, opts)
+}
+
+// Install installs a single package without dependency resolution (used internally)
 func (i *Installer) Install(packageName string, opts InstallOptions) error {
 	// Parse package name and version
 	name, version := parsePackageSpec(packageName)
@@ -355,9 +363,17 @@ func (i *Installer) printUsageReceipt(packageName string, pkg *Package, ctx Temp
 		fmt.Printf("   )\n\n")
 
 		if len(pkg.Dependencies) > 0 {
-			fmt.Printf("📋 Dependencies to add:\n")
+			fmt.Printf("📋 Go dependencies to add:\n")
 			for _, dep := range pkg.Dependencies {
 				fmt.Printf("   go get %s\n", dep)
+			}
+			fmt.Printf("\n")
+		}
+
+		if len(pkg.VpkgDependencies) > 0 {
+			fmt.Printf("📦 VPkg dependencies (auto-installed):\n")
+			for _, dep := range pkg.VpkgDependencies {
+				fmt.Printf("   %s\n", dep)
 			}
 			fmt.Printf("\n")
 		}
@@ -382,9 +398,17 @@ func (i *Installer) printUsageReceipt(packageName string, pkg *Package, ctx Temp
 		fmt.Printf("   }\n\n")
 
 		if len(pkg.Dependencies) > 0 {
-			fmt.Printf("📋 Dependencies to add:\n")
+			fmt.Printf("📋 Go dependencies to add:\n")
 			for _, dep := range pkg.Dependencies {
 				fmt.Printf("   go get %s\n", dep)
+			}
+			fmt.Printf("\n")
+		}
+
+		if len(pkg.VpkgDependencies) > 0 {
+			fmt.Printf("📦 VPkg dependencies (auto-installed):\n")
+			for _, dep := range pkg.VpkgDependencies {
+				fmt.Printf("   %s\n", dep)
 			}
 			fmt.Printf("\n")
 		}

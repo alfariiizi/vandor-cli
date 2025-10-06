@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"{{.ModuleName}}/internal/infrastructure/db"
-	"{{.ModuleName}}/internal/pkg/logger"
+	"github.com/rs/zerolog"
+	"go.uber.org/fx"
 )
 
 // {{.Name}}Job defines the interface for {{.Name}} job
@@ -16,13 +16,25 @@ type {{.Name}}Job interface {
 
 // {{.Receiver}}Job implements the {{.Name}}Job interface
 type {{.Receiver}}Job struct {
-	client *db.Client
+	logger zerolog.Logger
+	// TODO: Add other dependencies here
+}
+
+// {{.Name}}JobParams defines the dependencies for {{.Name}} job
+type {{.Name}}JobParams struct {
+	fx.In
+
+	Logger zerolog.Logger
+	// TODO: Add other dependencies here
+	// Example: DB *sql.DB `name:"main_db"`
+	// Example: SomeService SomeServiceInterface
 }
 
 // New{{.Name}}Job creates a new instance of {{.Name}} job
-func New{{.Name}}Job(client *db.Client) {{.Name}}Job {
+func New{{.Name}}Job(params {{.Name}}JobParams) {{.Name}}Job {
 	return &{{.Receiver}}Job{
-		client: client,
+		logger: params.Logger,
+		// TODO: Initialize other dependencies
 	}
 }
 
@@ -33,9 +45,7 @@ func (j *{{.Receiver}}Job) GetName() string {
 
 // Execute executes the {{.Name}} job
 func (j *{{.Receiver}}Job) Execute(ctx context.Context) error {
-	log := logger.Get()
-
-	log.Info().
+	j.logger.Info().
 		Str("job", j.GetName()).
 		Msg("Starting {{.Name}} job")
 
@@ -48,14 +58,14 @@ func (j *{{.Receiver}}Job) Execute(ctx context.Context) error {
 	// - Sync with external services
 
 	if err := j.process(ctx); err != nil {
-		log.Error().
+		j.logger.Error().
 			Str("job", j.GetName()).
 			Err(err).
 			Msg("{{.Name}} job failed")
 		return fmt.Errorf("{{.Name}} job execution failed: %w", err)
 	}
 
-	log.Info().
+	j.logger.Info().
 		Str("job", j.GetName()).
 		Msg("{{.Name}} job completed successfully")
 

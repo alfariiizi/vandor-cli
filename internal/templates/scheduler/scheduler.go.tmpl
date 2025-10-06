@@ -5,9 +5,8 @@ import (
 	"time"
 
 	"github.com/go-co-op/gocron"
-
-	"{{.ModuleName}}/internal/core/job"
-	"{{.ModuleName}}/internal/pkg/logger"
+	"github.com/rs/zerolog"
+	"go.uber.org/fx"
 )
 
 // {{.Name}}Scheduler defines the interface for {{.Name}} scheduler
@@ -20,17 +19,29 @@ type {{.Name}}Scheduler interface {
 // {{.Receiver}}Scheduler implements the {{.Name}}Scheduler interface
 type {{.Receiver}}Scheduler struct {
 	scheduler *gocron.Scheduler
-	jobs      *job.Jobs
+	logger    zerolog.Logger
+	// TODO: Add job dependencies here
+}
+
+// {{.Name}}SchedulerParams defines the dependencies for {{.Name}} scheduler
+type {{.Name}}SchedulerParams struct {
+	fx.In
+
+	Logger zerolog.Logger
+	// TODO: Add job dependencies here
+	// Example: SomeJob SomeJobInterface
+	// Example: AnotherJob AnotherJobInterface
 }
 
 // New{{.Name}}Scheduler creates a new instance of {{.Name}} scheduler
-func New{{.Name}}Scheduler(jobs *job.Jobs) {{.Name}}Scheduler {
+func New{{.Name}}Scheduler(params {{.Name}}SchedulerParams) {{.Name}}Scheduler {
 	s := gocron.NewScheduler(time.UTC)
 	s.SingletonModeAll()
 
 	return &{{.Receiver}}Scheduler{
 		scheduler: s,
-		jobs:      jobs,
+		logger:    params.Logger,
+		// TODO: Initialize job dependencies
 	}
 }
 
@@ -41,9 +52,7 @@ func (s *{{.Receiver}}Scheduler) GetName() string {
 
 // Start starts the {{.Name}} scheduler
 func (s *{{.Receiver}}Scheduler) Start(ctx context.Context) error {
-	log := logger.Get()
-
-	log.Info().
+	s.logger.Info().
 		Str("scheduler", s.GetName()).
 		Msg("Starting {{.Name}} scheduler")
 
@@ -52,8 +61,8 @@ func (s *{{.Receiver}}Scheduler) Start(ctx context.Context) error {
 
 	// Daily job at 2 AM
 	// _, err := s.scheduler.Every(1).Day().At("02:00").Do(func() {
-	//     if err := s.jobs.SomeJob.Execute(ctx); err != nil {
-	//         log.Error().
+	//     if err := s.someJob.Execute(ctx); err != nil {
+	//         s.logger.Error().
 	//             Str("scheduler", s.GetName()).
 	//             Err(err).
 	//             Msg("Daily job failed")
@@ -65,8 +74,8 @@ func (s *{{.Receiver}}Scheduler) Start(ctx context.Context) error {
 
 	// Hourly job
 	// _, err = s.scheduler.Every(1).Hour().Do(func() {
-	//     if err := s.jobs.AnotherJob.Execute(ctx); err != nil {
-	//         log.Error().
+	//     if err := s.anotherJob.Execute(ctx); err != nil {
+	//         s.logger.Error().
 	//             Str("scheduler", s.GetName()).
 	//             Err(err).
 	//             Msg("Hourly job failed")
@@ -79,7 +88,7 @@ func (s *{{.Receiver}}Scheduler) Start(ctx context.Context) error {
 	// Start the scheduler
 	s.scheduler.StartAsync()
 
-	log.Info().
+	s.logger.Info().
 		Str("scheduler", s.GetName()).
 		Msg("{{.Name}} scheduler started successfully")
 
@@ -88,15 +97,13 @@ func (s *{{.Receiver}}Scheduler) Start(ctx context.Context) error {
 
 // Stop stops the {{.Name}} scheduler
 func (s *{{.Receiver}}Scheduler) Stop() error {
-	log := logger.Get()
-
-	log.Info().
+	s.logger.Info().
 		Str("scheduler", s.GetName()).
 		Msg("Stopping {{.Name}} scheduler")
 
 	s.scheduler.Stop()
 
-	log.Info().
+	s.logger.Info().
 		Str("scheduler", s.GetName()).
 		Msg("{{.Name}} scheduler stopped")
 

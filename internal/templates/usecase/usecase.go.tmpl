@@ -3,12 +3,9 @@ package usecase
 import (
 	"context"
 
-	domain_entries "{{.ModuleName}}/internal/core/domain"
 	"{{.ModuleName}}/internal/core/model"
-	"{{.ModuleName}}/internal/infrastructure/db"
-	"{{.ModuleName}}/internal/pkg/validator"
-	"{{.ModuleName}}/internal/infrastructure/sse"
-	"{{.ModuleName}}/internal/pkg/logger"
+	"github.com/rs/zerolog"
+	"go.uber.org/fx"
 )
 
 // {{.Name}}Input defines the input for {{.Name}} usecase
@@ -24,72 +21,75 @@ type {{.Name}}Output struct {
 // {{.Name}} defines the interface for {{.Name}} usecase
 type {{.Name}} model.Usecase[{{.Name}}Input, {{.Name}}Output]
 
+// {{.Name}}Params defines the dependencies for {{.Name}} usecase
+type {{.Name}}Params struct {
+	fx.In
+
+	Logger zerolog.Logger
+	// TODO: Add other dependencies here
+	// Example: DB *sql.DB `name:"main_db"`
+	// Example: Domain DomainService
+	// Example: Validator ValidatorService
+	// Example: EventManager EventManagerService
+}
+
 // {{.Receiver}} implements the {{.Name}} usecase
 type {{.Receiver}} struct {
-	client    *db.Client
-	domain    *domain_entries.Domain
-	validator validator.Validator
-	sse       *sse.Manager
+	{{.Name}}Params
 }
 
 // New{{.Name}} creates a new instance of {{.Name}} usecase
-func New{{.Name}}(
-	client *db.Client,
-	domain *domain_entries.Domain,
-	validator validator.Validator,
-	sse *sse.Manager,
-) {{.Name}} {
-	return &{{.Receiver}}{
-		client:    client,
-		domain:    domain,
-		validator: validator,
-		sse:       sse,
-	}
+func New{{.Name}}(params {{.Name}}Params) {{.Name}} {
+	return &{{.Receiver}}{params}
 }
 
 // Validate validates the input for {{.Name}} usecase
 func (uc *{{.Receiver}}) Validate(input {{.Name}}Input) error {
-	return uc.validator.Validate(input)
+	// TODO: Implement validation logic
+	// Example: return uc.validator.Validate(input)
+	return nil
 }
 
 // Execute executes the {{.Name}} usecase
 func (uc *{{.Receiver}}) Execute(ctx context.Context, input {{.Name}}Input) (*{{.Name}}Output, error) {
-	log := logger.Get()
-
 	if err := uc.Validate(input); err != nil {
-		log.Error().
+		uc.Logger.Error().
 			Str("usecase", "{{.Name}}").
 			Err(err).
 			Msg("Validation failed for {{.Name}}")
 		return nil, err
 	}
 
+	// Run before logic (optional)
+	if err := uc.Before(ctx, input); err != nil {
+		uc.Logger.Error().
+			Str("usecase", "{{.Name}}").
+			Err(err).
+			Msg("Before logic failed for {{.Name}}")
+		// Don't return error here, as this is optional
+	}
+
 	res, err := uc.Process(ctx, input)
 	if err != nil {
-		log.Error().
+		uc.Logger.Error().
 			Str("usecase", "{{.Name}}").
 			Err(err).
 			Msg("Failed to process {{.Name}}")
 		return nil, err
 	}
 
-	// Send event after successful processing (optional)
-	if err := uc.SendEvent(ctx, input, *res); err != nil {
-		log.Error().
+	// Run after logic (optional)
+	if err := uc.After(ctx, input, *res); err != nil {
+		uc.Logger.Error().
 			Str("usecase", "{{.Name}}").
 			Err(err).
-			Msg("Failed to send event for {{.Name}}")
+			Msg("After logic failed for {{.Name}}")
 		// Don't return error here, as the main operation succeeded
 	}
 
-	// Run observer logic (optional)
-	if err := uc.Observer(ctx, input); err != nil {
-		log.Error().
-			Str("usecase", "{{.Name}}").
-			Err(err).
-			Msg("Observer failed for {{.Name}}")
-		// Don't return error here, as the main operation succeeded
-	}
+	uc.Logger.Info().
+		Str("service", "{{.Group}}.{{.Name}}").
+		Msg("{{.Name}} service executed successfully")
 
 	return res, nil
 }
@@ -103,16 +103,17 @@ func (uc *{{.Receiver}}) Process(ctx context.Context, input {{.Name}}Input) (*{{
 	}, nil
 }
 
-// Observer handles side effects after successful processing (optional)
-func (uc *{{.Receiver}}) Observer(ctx context.Context, input {{.Name}}Input) error {
-	// TODO: Implement observer logic (e.g., logging, metrics, notifications)
+// Before handles logic before processing (optional)
+func (uc *{{.Receiver}}) Before(ctx context.Context, input {{.Name}}Input) error {
+	// TODO: Implement before logic (e.g., logging, metrics, pre-checks)
 	// This is optional and should not affect the main business flow
 	return nil
 }
 
-// SendEvent sends domain events after successful processing (optional)
-func (uc *{{.Receiver}}) SendEvent(ctx context.Context, input {{.Name}}Input, output {{.Name}}Output) error {
-	// TODO: Implement event sending logic (e.g., publish to message queue, SSE)
+// After handles logic after successful processing (optional)
+func (uc *{{.Receiver}}) After(ctx context.Context, input {{.Name}}Input, output {{.Name}}Output) error {
+	// TODO: Implement after logic (e.g., logging, metrics, notifications)
 	// This is optional and should not affect the main business flow
 	return nil
 }
+

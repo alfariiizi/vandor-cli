@@ -3,8 +3,9 @@ package {{.Group}}
 import (
 	"context"
 
-	"{{.ModuleName}}/internal/infrastructure/db"
-	"{{.ModuleName}}/internal/pkg/logger"
+	"{{.ModuleName}}/internal/core/model"
+	"github.com/rs/zerolog"
+	"go.uber.org/fx"
 )
 
 // {{.Name}}Input defines the input for {{.Name}} service
@@ -18,42 +19,76 @@ type {{.Name}}Output struct {
 }
 
 // {{.Name}}Service defines the interface for {{.Name}} service
-type {{.Name}}Service interface {
-	Execute(ctx context.Context, input {{.Name}}Input) (*{{.Name}}Output, error)
-	// TODO: Add additional service methods as needed
+type {{.Name}}Service model.Service[{{.Name}}Input, {{.Name}}Output]
+
+// {{.Name}}ServiceParams defines the dependencies for {{.Name}} service
+type {{.Name}}ServiceParams struct {
+	fx.In
+
+	Logger zerolog.Logger
+	// TODO: Add other dependencies here
+	// Example: DB *sql.DB `name:"main_db"`
+	// Example: Cache redis.Cmdable `name:"cache"`
 }
 
 // {{.Receiver}}Service implements the {{.Name}}Service interface
 type {{.Receiver}}Service struct {
-	client *db.Client
+	{{.Name}}ServiceParams
 }
 
 // New{{.Name}}Service creates a new instance of {{.Name}} service
-func New{{.Name}}Service(client *db.Client) {{.Name}}Service {
-	return &{{.Receiver}}Service{
-		client: client,
-	}
+func New{{.Name}}Service(params {{.Name}}ServiceParams) {{.Name}}Service {
+	return &{{.Receiver}}Service{params}
 }
 
 // Execute executes the {{.Name}} service
 func (s *{{.Receiver}}Service) Execute(ctx context.Context, input {{.Name}}Input) (*{{.Name}}Output, error) {
-	log := logger.Get()
-
-	log.Info().
+	s.Logger.Info().
 		Str("service", "{{.Group}}.{{.Name}}").
 		Msg("Executing {{.Name}} service")
 
-	// TODO: Implement your service logic here
+	// Run before logic (optional)
+	if err := s.Before(ctx, input); err != nil {
+		s.Logger.Error().
+			Str("service", "{{.Group}}.{{.Name}}").
+			Err(err).
+			Msg("Before logic failed for {{.Name}}")
+		// Don't return error here, as this is optional
+	}
 
+	// TODO: Implement your service logic here
 	result := &{{.Name}}Output{
 		// TODO: Set output fields
 	}
 
-	log.Info().
+	// Run after logic (optional)
+	if err := s.After(ctx, input, *result); err != nil {
+		s.Logger.Error().
+			Str("service", "{{.Group}}.{{.Name}}").
+			Err(err).
+			Msg("After logic failed for {{.Name}}")
+		// Don't return error here, as the main operation succeeded
+	}
+
+	s.Logger.Info().
 		Str("service", "{{.Group}}.{{.Name}}").
 		Msg("{{.Name}} service executed successfully")
 
 	return result, nil
+}
+
+// Before handles logic before processing (optional)
+func (s *{{.Receiver}}Service) Before(ctx context.Context, input {{.Name}}Input) error {
+	// TODO: Implement before logic (e.g., logging, metrics, pre-checks)
+	// This is optional and should not affect the main business flow
+	return nil
+}
+
+// After handles logic after successful processing (optional)
+func (s *{{.Receiver}}Service) After(ctx context.Context, input {{.Name}}Input, output {{.Name}}Output) error {
+	// TODO: Implement after logic (e.g., logging, metrics, notifications)
+	// This is optional and should not affect the main business flow
+	return nil
 }
 
 // TODO: Add additional service methods as needed

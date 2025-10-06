@@ -73,7 +73,7 @@ func getTemplateRepositories() map[string]string {
 	return map[string]string{
 		"full-backend": "https://github.com/alfariiizi/vandor-backend-template.git",
 		"eda":          "https://github.com/alfariiizi/vandor-eda-template.git",
-		"minimal":      "https://github.com/alfariiizi/vandor-minimal-template.git",
+		"minimal":      "https://github.com/alfariiizi/vandor-minimalist-template.git",
 	}
 }
 
@@ -123,7 +123,7 @@ func createVandorConfig(targetDir string, config VandorConfig) error {
 	}
 
 	configPath := filepath.Join(targetDir, "vandor-config.yaml")
-	if err := os.WriteFile(configPath, yamlData, 0644); err != nil {
+	if err := os.WriteFile(configPath, yamlData, 0o644); err != nil {
 		return fmt.Errorf("failed to write config file: %v", err)
 	}
 
@@ -454,7 +454,7 @@ func initProject() error {
 	config := VandorConfig{}
 
 	// Get project information
-	fmt.Print(styles.Item.Render("Project name (e.g., my-clinic-app): "))
+	fmt.Print(styles.Item.Render("Project name (e.g., my-app): "))
 	projectName, _ := reader.ReadString('\n')
 	config.Project.Name = strings.TrimSpace(projectName)
 
@@ -463,7 +463,7 @@ func initProject() error {
 		return fmt.Errorf("project name cannot be empty")
 	}
 
-	fmt.Print(styles.Item.Render("Go module path (e.g., github.com/your-org/my-clinic-app): "))
+	fmt.Print(styles.Item.Render("Go module path (e.g., github.com/your-org/my-app): "))
 	modulePath, _ := reader.ReadString('\n')
 	config.Project.Module = strings.TrimSpace(modulePath)
 
@@ -759,7 +759,7 @@ func updateGoMod(goModPath, moduleName string) error {
 	}
 
 	updatedContent := strings.Join(lines, "\n")
-	return os.WriteFile(goModPath, []byte(updatedContent), 0644)
+	return os.WriteFile(goModPath, []byte(updatedContent), 0o644)
 }
 
 // replaceModuleInGoFile replaces module import statements in a Go file
@@ -776,7 +776,7 @@ func replaceModuleInGoFile(filePath, oldModule, newModule string) error {
 
 	// Only write if content changed
 	if updatedContent != string(content) {
-		return os.WriteFile(filePath, []byte(updatedContent), 0644)
+		return os.WriteFile(filePath, []byte(updatedContent), 0o644)
 	}
 
 	return nil
@@ -797,5 +797,5 @@ func updateReadme(readmePath, projectName string) error {
 	updatedContent := strings.ReplaceAll(string(content), "{{PROJECT_NAME}}", projectName)
 	updatedContent = strings.ReplaceAll(updatedContent, "PROJECT_NAME", projectName)
 
-	return os.WriteFile(readmePath, []byte(updatedContent), 0644)
+	return os.WriteFile(readmePath, []byte(updatedContent), 0o644)
 }

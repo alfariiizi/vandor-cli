@@ -78,7 +78,7 @@ func (tm *TemplateManager) prepareTemplateData(config TemplateConfig) (TemplateD
 		return TemplateData{}, fmt.Errorf("failed to detect Go module: %w", err)
 	}
 
-	// Ensure proper capitalization for type names
+	// Ensure proper typography for type config
 	name := utils.ToPascalCase(config.Name)
 	receiver := utils.ToCamelCase(config.Name)
 	nameSnake := utils.ToSnakeCase(config.Name)
@@ -129,7 +129,7 @@ func (tm *TemplateManager) generateFile(templatePath string, config TemplateConf
 	fmt.Printf("🔍 Debug - Output path: '%s'\n", outputPath)
 
 	// Ensure output directory exists
-	if errDir := os.MkdirAll(filepath.Dir(outputPath), 0755); errDir != nil {
+	if errDir := os.MkdirAll(filepath.Dir(outputPath), 0o755); errDir != nil {
 		return fmt.Errorf("failed to create output directory: %w", errDir)
 	}
 

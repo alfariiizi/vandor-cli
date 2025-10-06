@@ -30,15 +30,16 @@ type RepositoryMeta struct {
 
 // Package represents a single package (now part of RepositoryMeta.Packages)
 type Package struct {
-	Name         string   `yaml:"name"`
-	Title        string   `yaml:"title"`
-	Description  string   `yaml:"description"`
-	Type         string   `yaml:"type"`      // fx-module, cli-command, utility
-	Templates    string   `yaml:"templates"` // Directory path - all templates auto-discovered
-	Destination  string   `yaml:"destination"`
-	Version      string   `yaml:"version"`
-	Tags         []string `yaml:"tags,omitempty"`
-	Dependencies []string `yaml:"dependencies,omitempty"`
+	Name             string   `yaml:"name"`
+	Title            string   `yaml:"title"`
+	Description      string   `yaml:"description"`
+	Type             string   `yaml:"type"`      // fx-module, cli-command, utility
+	Templates        string   `yaml:"templates"` // Directory path - all templates auto-discovered
+	Destination      string   `yaml:"destination"`
+	Version          string   `yaml:"version"`
+	Tags             []string `yaml:"tags,omitempty"`
+	Dependencies     []string `yaml:"dependencies,omitempty"`      // Go dependencies (github.com/...)
+	VpkgDependencies []string `yaml:"vpkg_dependencies,omitempty"` // VPkg dependencies (vandor/redis-cache)
 }
 
 // Tag represents a category tag
@@ -103,4 +104,44 @@ type GenerateOptions struct {
 	PackageName string // Package name for context (optional)
 	DryRun      bool   // Show what would be generated
 	Verbose     bool   // Show detailed process
+}
+
+// DependencyGraph represents the dependency resolution graph
+type DependencyGraph struct {
+	Nodes map[string]*DependencyNode `json:"nodes"`
+	Root  string                     `json:"root"`
+}
+
+// DependencyNode represents a single package in the dependency graph
+type DependencyNode struct {
+	Package      *PackageWithRepo  `json:"package"`
+	Dependencies []*DependencyNode `json:"dependencies"`
+	Dependents   []*DependencyNode `json:"dependents"`
+	Status       DependencyStatus  `json:"status"`
+	Depth        int               `json:"depth"`
+}
+
+// DependencyStatus represents the status of a dependency
+type DependencyStatus string
+
+const (
+	StatusPending    DependencyStatus = "pending"
+	StatusInstalled  DependencyStatus = "installed"
+	StatusInstalling DependencyStatus = "installing"
+	StatusFailed     DependencyStatus = "failed"
+	StatusSkipped    DependencyStatus = "skipped"
+)
+
+// InstallPlan represents the installation plan for a package and its dependencies
+type InstallPlan struct {
+	Packages     []*PackageWithRepo `json:"packages"`
+	InstallOrder []string           `json:"install_order"`
+	TotalCount   int                `json:"total_count"`
+}
+
+// DependencyConflict represents a conflict in dependency resolution
+type DependencyConflict struct {
+	Package    string   `json:"package"`
+	Versions   []string `json:"versions"`
+	Requestors []string `json:"requestors"`
 }

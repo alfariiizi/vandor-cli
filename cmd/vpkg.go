@@ -129,7 +129,7 @@ Examples:
 				fmt.Println("(Dry run - no changes will be made)")
 			}
 
-			if err := installer.Install(packageName, opts); err != nil {
+			if err := installer.InstallWithDependencies(packageName, opts); err != nil {
 				er(fmt.Sprintf("Failed to install package %s: %v", packageName, err))
 			}
 
@@ -317,6 +317,21 @@ Examples:
 	},
 }
 
+var vpkgTreeCmd = &cobra.Command{
+	Use:   "tree [package-name]",
+	Short: "Show dependency tree for a package",
+	Long:  `Show the complete dependency tree for a package, including all vpkg dependencies.`,
+	Args:  cobra.ExactArgs(1),
+	Run: func(cmd *cobra.Command, args []string) {
+		packageName := args[0]
+		resolver := vpkg.NewDependencyResolver(vpkgRegistry)
+
+		if err := resolver.ShowDependencyTree(packageName); err != nil {
+			er(fmt.Sprintf("Failed to show dependency tree: %v", err))
+		}
+	},
+}
+
 func init() {
 	rootCmd.AddCommand(vpkgCmd)
 
@@ -327,6 +342,7 @@ func init() {
 	vpkgCmd.AddCommand(vpkgListInstalledCmd)
 	vpkgCmd.AddCommand(vpkgGenerateCmd)
 	vpkgCmd.AddCommand(vpkgExecCmd)
+	vpkgCmd.AddCommand(vpkgTreeCmd)
 
 	// Global flags
 	vpkgCmd.PersistentFlags().StringVar(&vpkgRegistry, "registry", "", "Alternative registry URL")
