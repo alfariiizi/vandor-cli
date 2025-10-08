@@ -28,18 +28,68 @@ type RepositoryMeta struct {
 	Packages   []Package `yaml:"packages"` // Array of packages in this repository
 }
 
+// PackageType defines the type of VPKG package
+type PackageType string
+
+const (
+	// TypeFxModule is a library package that integrates with Uber FX
+	TypeFxModule PackageType = "fx-module"
+
+	// TypeCliCommand is an executable CLI tool package
+	TypeCliCommand PackageType = "cli-command"
+
+	// TypeUtility is a utility/helper package without FX integration
+	TypeUtility PackageType = "utility"
+)
+
 // Package represents a single package (now part of RepositoryMeta.Packages)
 type Package struct {
-	Name             string   `yaml:"name"`
-	Title            string   `yaml:"title"`
-	Description      string   `yaml:"description"`
-	Type             string   `yaml:"type"`      // fx-module, cli-command, utility
-	Templates        string   `yaml:"templates"` // Directory path - all templates auto-discovered
-	Destination      string   `yaml:"destination"`
-	Version          string   `yaml:"version"`
-	Tags             []string `yaml:"tags,omitempty"`
+	// Basic Information
+	Name        string      `yaml:"name"`        // e.g., "vandor/redis-cache"
+	Title       string      `yaml:"title"`       // e.g., "Redis Cache"
+	Description string      `yaml:"description"` // Short description
+	Type        PackageType `yaml:"type"`        // fx-module, cli-command, or utility
+	Version     string      `yaml:"version"`     // e.g., "v1.0.0"
+	Author      string      `yaml:"author"`      // Package author
+	License     string      `yaml:"license"`     // e.g., "MIT"
+
+	// Installation
+	Templates   string `yaml:"templates"`   // Directory path - all templates auto-discovered
+	Destination string `yaml:"destination"` // Installation destination
+
+	// Categorization
+	Tags         []string `yaml:"tags,omitempty"`         // Tags for filtering
+	Capabilities []string `yaml:"capabilities,omitempty"` // What the package provides
+
+	// Dependencies
 	Dependencies     []string `yaml:"dependencies,omitempty"`      // Go dependencies (github.com/...)
 	VpkgDependencies []string `yaml:"vpkg_dependencies,omitempty"` // VPkg dependencies (vandor/redis-cache)
+
+	// Configuration (optional)
+	Config *PackageConfig `yaml:"config,omitempty"`
+
+	// CLI Commands (for cli-command type only)
+	CLI *PackageCLI `yaml:"cli,omitempty"`
+}
+
+// PackageConfig defines configuration structure for a package
+type PackageConfig struct {
+	StructName  string `yaml:"struct_name"`  // Config struct name
+	YamlKey     string `yaml:"yaml_key"`     // Key in config.yaml
+	Description string `yaml:"description"`  // Config description
+}
+
+// PackageCLI defines CLI commands for a package
+type PackageCLI struct {
+	Entry    string           `yaml:"entry"`    // Entry point file
+	Commands []PackageCommand `yaml:"commands"` // Available commands
+}
+
+// PackageCommand represents a CLI command
+type PackageCommand struct {
+	Name        string `yaml:"name"`        // Command name
+	Description string `yaml:"description"` // Command description
+	Usage       string `yaml:"usage"`       // Usage example
 }
 
 // Tag represents a category tag
@@ -57,12 +107,12 @@ type PackageWithRepo struct {
 
 // InstalledPackage represents a locally installed package
 type InstalledPackage struct {
-	Name        string    `yaml:"name"`
-	Version     string    `yaml:"version"`
-	InstalledAt time.Time `yaml:"installed_at"`
-	Path        string    `yaml:"path"`
-	Type        string    `yaml:"type"`
-	Meta        Package   `yaml:"meta"` // Use Package type instead of PackageMeta
+	Name        string      `yaml:"name"`
+	Version     string      `yaml:"version"`
+	InstalledAt time.Time   `yaml:"installed_at"`
+	Path        string      `yaml:"path"`
+	Type        PackageType `yaml:"type"`
+	Meta        Package     `yaml:"meta"` // Use Package type instead of PackageMeta
 }
 
 // TemplateContext provides data for template rendering
@@ -95,6 +145,47 @@ type ListOptions struct {
 	Registry string
 	Tags     []string
 	Type     string
+}
+
+// SearchOptions holds options for package search
+type SearchOptions struct {
+	Query        string      // Search query
+	Type         PackageType // Filter by type
+	Tags         []string    // Filter by tags
+	Capabilities []string    // Filter by capabilities
+}
+
+// RemoveOptions holds options for package removal
+type RemoveOptions struct {
+	PackageName string // Package to remove
+	Backup      bool   // Create backup before removal
+}
+
+// UsageReceipt contains instructions for using an installed package
+type UsageReceipt struct {
+	PackageName string
+	Version     string
+	Type        PackageType
+
+	// For fx-module packages
+	ImportPath string
+	ModuleName string
+
+	// For cli-command packages
+	Commands []PackageCommand
+
+	// Configuration
+	ConfigRequired bool
+	ConfigExample  string
+
+	// Next Steps
+	NextSteps []string
+}
+
+// ProjectManifest tracks installed packages in a project
+type ProjectManifest struct {
+	Module   string              `yaml:"module"`   // Go module name
+	Packages []*InstalledPackage `yaml:"packages"` // Installed packages
 }
 
 // GenerateOptions holds options for template generation

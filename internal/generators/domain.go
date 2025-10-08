@@ -8,6 +8,7 @@ import (
 
 	"github.com/dave/jennifer/jen"
 
+	"github.com/alfariiizi/vandor-cli/internal/manifest"
 	"github.com/alfariiizi/vandor-cli/internal/utils"
 )
 
@@ -53,8 +54,19 @@ func GenerateDomain(domainName string) error {
 		return fmt.Errorf("failed to save file: %w", err)
 	}
 
+	// Update manifest
+	if err := updateManifestWithDomain(domainName, domainPath); err != nil {
+		// Non-fatal: warn but don't fail
+		fmt.Printf("Warning: failed to update manifest: %v\n", err)
+	}
+
 	fmt.Printf("Domain %s created successfully at %s\n", domainName, domainPath)
 	return nil
+}
+
+// updateManifestWithDomain updates the manifest when a domain is created
+func updateManifestWithDomain(domainName, domainPath string) error {
+	return manifest.UpdateWithDomain(domainName, "")
 }
 
 func generateDomainFile(data DomainData) *jen.File {

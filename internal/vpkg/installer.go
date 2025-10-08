@@ -10,6 +10,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
+	"github.com/alfariiizi/vandor-cli/internal/manifest"
 	"github.com/alfariiizi/vandor-cli/internal/utils"
 )
 
@@ -115,6 +116,14 @@ func (i *Installer) Install(packageName string, opts InstallOptions) error {
 		i.printUsageReceipt(name, &pkg, ctx)
 	}
 
+	// Update manifest
+	if !opts.DryRun {
+		if err := manifest.UpdateWithVPKGInstall(name, version, string(pkg.Type), pkg.Tags); err != nil {
+			// Non-fatal: warn but don't fail
+			fmt.Printf("Warning: failed to update manifest: %v\n", err)
+		}
+	}
+
 	return nil
 }
 
@@ -139,6 +148,12 @@ func (i *Installer) Remove(packageName string, backup bool) error {
 	// Remove the package directory
 	if err := os.RemoveAll(installedPath); err != nil {
 		return fmt.Errorf("failed to remove package: %w", err)
+	}
+
+	// Update manifest
+	if err := manifest.UpdateWithVPKGRemove(packageName); err != nil {
+		// Non-fatal: warn but don't fail
+		fmt.Printf("Warning: failed to update manifest: %v\n", err)
 	}
 
 	fmt.Printf("Package %s removed successfully\n", packageName)

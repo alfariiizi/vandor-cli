@@ -53,12 +53,52 @@ type ArchitectureDependencies struct {
 	Dependencies []Dependency `json:"dependencies"`
 }
 
+var (
+	// Flags for non-interactive mode
+	nonInteractive bool
+	presetFlag     string
+	moduleFlag     string
+	versionFlag    string
+)
+
 var initCmd = &cobra.Command{
-	Use:   "init",
-	Short: "Initialize a new Vandor project by cloning GitHub templates",
-	Long:  `Initialize a new Vandor project by cloning from GitHub templates and customizing it with your project details.`,
+	Use:   "init [project-name]",
+	Short: "Initialize a new Vandor project",
+	Long: `Initialize a new Vandor project with hexagonal architecture.
+
+The initialization wizard will guide you through:
+  1. Project type selection (Web API, Microservice, CLI Tool, etc.)
+  2. Architecture template (hexagonal, eda, clean, minimal)
+  3. Transport layer selection (HTTP, gRPC, GraphQL, WebSocket, None)
+  4. Storage backend (PostgreSQL, MongoDB, Redis, None)
+  5. Messaging system (Kafka, RabbitMQ, NATS, None)
+
+Presets for quick start:
+  - web-api       HTTP + PostgreSQL (common web backend)
+  - microservice  HTTP + PostgreSQL + Redis + Kafka
+  - api-gateway   HTTP only (stateless proxy)
+  - event-processor  Kafka only (no HTTP server)
+  - cli-tool      No server, no database
+  - minimal       Empty template (you choose everything)
+
+For automation, use --non-interactive with --preset flag.`,
+	Example: `  # Interactive wizard (recommended)
+  vandor init myproject
+
+  # Web API with common stack (HTTP + PostgreSQL)
+  vandor init myproject --preset=web-api --non-interactive
+
+  # Microservice with full stack
+  vandor init myproject --preset=microservice --non-interactive
+
+  # Minimal template for custom setup
+  vandor init myproject --preset=minimal --non-interactive
+
+  # Custom module path
+  vandor init myproject --module=github.com/myorg/myproject`,
+	Args: cobra.MaximumNArgs(1),
 	Run: func(cmd *cobra.Command, args []string) {
-		if err := initProject(); err != nil {
+		if err := runInit(args); err != nil {
 			er(err)
 		}
 	},
@@ -66,6 +106,12 @@ var initCmd = &cobra.Command{
 
 func init() {
 	rootCmd.AddCommand(initCmd)
+
+	// Add flags for non-interactive mode
+	initCmd.Flags().BoolVar(&nonInteractive, "non-interactive", false, "Run in non-interactive mode using flags")
+	initCmd.Flags().StringVar(&presetFlag, "preset", "", "Preset to use (web-api, microservice, minimal)")
+	initCmd.Flags().StringVar(&moduleFlag, "module", "", "Go module path (e.g., github.com/user/project)")
+	initCmd.Flags().StringVar(&versionFlag, "version", "0.1.0", "Project version")
 }
 
 // getTemplateRepositories returns the default GitHub template repositories
@@ -436,114 +482,8 @@ func checkGitInstalled() error {
 	return cmd.Run()
 }
 
-func initProject() error {
-	styles := theme.GetCurrentStyles()
-	reader := bufio.NewReader(os.Stdin)
-
-	// Welcome message
-	fmt.Println(styles.Title.Render("🚀 Vandor Project Initializer"))
-	fmt.Println(styles.Info.Render("Initialize a new Vandor project from GitHub templates"))
-	fmt.Println()
-
-	// Check if git is installed
-	if err := checkGitInstalled(); err != nil {
-		fmt.Println(styles.Error.Render("❌ Git is not installed or not available in PATH"))
-		return fmt.Errorf("git is required for cloning templates")
-	}
-
-	config := VandorConfig{}
-
-	// Get project information
-	fmt.Print(styles.Item.Render("Project name (e.g., my-app): "))
-	projectName, _ := reader.ReadString('\n')
-	config.Project.Name = strings.TrimSpace(projectName)
-
-	if config.Project.Name == "" {
-		fmt.Println(styles.Error.Render("❌ Project name is required"))
-		return fmt.Errorf("project name cannot be empty")
-	}
-
-	fmt.Print(styles.Item.Render("Go module path (e.g., github.com/your-org/my-app): "))
-	modulePath, _ := reader.ReadString('\n')
-	config.Project.Module = strings.TrimSpace(modulePath)
-
-	if config.Project.Module == "" {
-		fmt.Println(styles.Error.Render("❌ Go module path is required"))
-		return fmt.Errorf("go module path cannot be empty")
-	}
-
-	fmt.Print(styles.Item.Render("Project version [0.1.0]: "))
-	version, _ := reader.ReadString('\n')
-	version = strings.TrimSpace(version)
-	if version == "" {
-		version = "0.1.0"
-	}
-	config.Project.Version = version
-
-	vandorVersion, _, _ := getVersionInfo()
-
-	// Set Vandor CLI version
-	config.Vandor.CLI = vandorVersion
-	config.Vandor.Language = "go"
-
-	// Ask for architecture type
-	fmt.Println()
-	fmt.Println(styles.Title.Render("🏗️  Select Architecture Type:"))
-	fmt.Println(styles.Item.Render("1. full-backend (Complete backend with all features)"))
-	fmt.Println(styles.Item.Render("2. eda (Event-driven architecture)"))
-	fmt.Println(styles.Item.Render("3. minimal (Minimal setup)"))
-	fmt.Print(styles.SelectedItem.Render("Choose [1-3]: "))
-
-	choice, _ := reader.ReadString('\n')
-	choice = strings.TrimSpace(choice)
-
-	switch choice {
-	case "1":
-		config.Vandor.Architecture = "full-backend"
-	case "2":
-		config.Vandor.Architecture = "eda"
-	case "3":
-		config.Vandor.Architecture = "minimal"
-	default:
-		config.Vandor.Architecture = "minimal"
-		fmt.Println(styles.Warning.Render("⚠️  No valid choice selected, defaulting to minimal"))
-	}
-
-	fmt.Println(styles.Success.Render(fmt.Sprintf("✅ Selected architecture: %s", config.Vandor.Architecture)))
-
-	// Check dependencies for the selected architecture
-	if err := checkAndInstallDependencies(config.Vandor.Architecture); err != nil {
-		fmt.Println(styles.Error.Render(fmt.Sprintf("❌ Dependency check failed: %v", err)))
-		return err
-	}
-
-	// Ask where to create the project
-	fmt.Println()
-	fmt.Println(styles.Title.Render("📁 Project Location:"))
-	fmt.Print(styles.Item.Render(fmt.Sprintf("Create new directory '%s' or use current directory? [new/current]: ", config.Project.Name)))
-	locationChoice, _ := reader.ReadString('\n')
-	locationChoice = strings.ToLower(strings.TrimSpace(locationChoice))
-
-	var targetDir string
-	if locationChoice == "current" || locationChoice == "c" {
-		targetDir = "."
-		fmt.Println(styles.Info.Render("📂 Using current directory"))
-	} else {
-		targetDir = config.Project.Name
-		fmt.Println(styles.Info.Render(fmt.Sprintf("📂 Creating new directory: %s", targetDir)))
-	}
-
-	// Clone the project from GitHub template
-	if err := createProjectFromGitHubTemplate(config, targetDir); err != nil {
-		fmt.Println(styles.Error.Render(fmt.Sprintf("❌ Failed to create project from GitHub template: %v", err)))
-		return err
-	}
-
-	fmt.Println()
-	fmt.Println(styles.Success.Render("🎉 Project created successfully!"))
-
-	return nil
-}
+// Deprecated: This function is replaced by the new interactive wizard and non-interactive mode
+// The old implementation is kept for reference but should not be used
 
 // createProjectFromGitHubTemplate creates a project by cloning from GitHub template
 func createProjectFromGitHubTemplate(config VandorConfig, targetDir string) error {

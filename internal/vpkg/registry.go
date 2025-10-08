@@ -166,7 +166,7 @@ func (r *RegistryClient) ListPackages(opts ListOptions) ([]Package, error) {
 	var filtered []Package
 	for _, pkg := range allPackages {
 		// Filter by type if specified
-		if opts.Type != "" && pkg.Type != opts.Type {
+		if opts.Type != "" && string(pkg.Type) != opts.Type {
 			continue
 		}
 
