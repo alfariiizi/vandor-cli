@@ -5,7 +5,6 @@ import (
 
 	"github.com/alfariiizi/vandor-cli/internal/errors"
 	"github.com/alfariiizi/vandor-cli/internal/manifest"
-	"github.com/alfariiizi/vandor-cli/internal/ui"
 	"github.com/spf13/cobra"
 )
 

@@ -288,10 +288,10 @@ func (m *Manifest) Clone() *Manifest {
 
 // Summary returns a summary of the manifest
 type ManifestSummary struct {
-	ProjectName   string
-	Architecture  string
-	DomainCount   int
-	PackageCount  int
+	ProjectName    string
+	Architecture   string
+	DomainCount    int
+	PackageCount   int
 	ComponentCount int
 }
 

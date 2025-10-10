@@ -160,12 +160,14 @@ func (tm *TemplateManager) getOutputPath(config TemplateConfig, data TemplateDat
 		return filepath.Join(config.OutputDir, filename), nil
 	}
 
-	// Default paths based on component type
+	// Default paths based on component type (NEW hexagonal architecture)
 	switch config.ComponentType {
 	case "usecase":
 		return filepath.Join("internal", "core", "usecase", filename), nil
 	case "domain":
-		return filepath.Join("internal", "core", "domain", filename), nil
+		// New structure: internal/domain/{domain-name}/domain.go
+		domainName := utils.ToKebabCase(config.Name)
+		return filepath.Join("internal", "domain", domainName, "domain.go"), nil
 	case "service":
 		if config.Group == "" {
 			return "", fmt.Errorf("group is required for service generation")

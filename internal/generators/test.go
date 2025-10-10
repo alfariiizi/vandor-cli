@@ -20,11 +20,11 @@ const (
 
 // TestGeneratorOptions configures test generation
 type TestGeneratorOptions struct {
-	DomainName    string   // e.g., "order"
-	ComponentName string   // e.g., "CreateOrder" (for usecase) or "Order" (for entity)
-	ComponentType string   // "entity", "usecase", "service", etc.
+	DomainName    string     // e.g., "order"
+	ComponentName string     // e.g., "CreateOrder" (for usecase) or "Order" (for entity)
+	ComponentType string     // "entity", "usecase", "service", etc.
 	TestTypes     []TestType // Types of tests to generate
-	ModuleName    string   // Go module name
+	ModuleName    string     // Go module name
 }
 
 // GenerateTest generates test files for a component
@@ -473,13 +473,13 @@ func Initialize%sScenario(ctx *godog.ScenarioContext) {
 		ctx: context.Background(),
 	}
 
-	ctx.Step(` + "`" + `^a valid request$` + "`" + `, c.aValidRequest)
-	ctx.Step(` + "`" + `^an invalid request$` + "`" + `, c.anInvalidRequest)
-	ctx.Step(` + "`" + `^I execute %s$` + "`" + `, c.iExecute%s)
-	ctx.Step(` + "`" + `^the operation should succeed$` + "`" + `, c.theOperationShouldSucceed)
-	ctx.Step(` + "`" + `^the result should be correct$` + "`" + `, c.theResultShouldBeCorrect)
-	ctx.Step(` + "`" + `^the operation should fail$` + "`" + `, c.theOperationShouldFail)
-	ctx.Step(` + "`" + `^an appropriate error should be returned$` + "`" + `, c.anAppropriateErrorShouldBeReturned)
+	ctx.Step(`+"`"+`^a valid request$`+"`"+`, c.aValidRequest)
+	ctx.Step(`+"`"+`^an invalid request$`+"`"+`, c.anInvalidRequest)
+	ctx.Step(`+"`"+`^I execute %s$`+"`"+`, c.iExecute%s)
+	ctx.Step(`+"`"+`^the operation should succeed$`+"`"+`, c.theOperationShouldSucceed)
+	ctx.Step(`+"`"+`^the result should be correct$`+"`"+`, c.theResultShouldBeCorrect)
+	ctx.Step(`+"`"+`^the operation should fail$`+"`"+`, c.theOperationShouldFail)
+	ctx.Step(`+"`"+`^an appropriate error should be returned$`+"`"+`, c.anAppropriateErrorShouldBeReturned)
 }
 `,
 		packageName,

@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	initwizard "github.com/alfariiizi/vandor-cli/internal/tui/init"
 	"github.com/alfariiizi/vandor-cli/internal/theme"
+	initwizard "github.com/alfariiizi/vandor-cli/internal/tui/init"
 )
 
 // runNonInteractiveInit runs the init in non-interactive mode using flags

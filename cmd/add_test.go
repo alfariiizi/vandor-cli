@@ -10,12 +10,12 @@ import (
 )
 
 var (
-	testTypes      []string
-	testComponent  string
-	testDomain     string
-	unitTest       bool
+	testTypes       []string
+	testComponent   string
+	testDomain      string
+	unitTest        bool
 	integrationTest bool
-	bddTest        bool
+	bddTest         bool
 )
 
 var addTestCmd = &cobra.Command{

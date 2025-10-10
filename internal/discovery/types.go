@@ -13,12 +13,12 @@ type DomainSuggestion struct {
 
 // DomainPattern represents a known business pattern
 type DomainPattern struct {
-	Name         string   // Pattern name (e.g., "identity", "ecommerce_order")
-	DisplayName  string   // Human-readable name
-	Description  string   // What this pattern represents
+	Name          string   // Pattern name (e.g., "identity", "ecommerce_order")
+	DisplayName   string   // Human-readable name
+	Description   string   // What this pattern represents
 	TablePrefixes []string // Common table prefixes (e.g., ["user_", "auth_"])
-	TableNames   []string // Common table names (e.g., ["users", "sessions"])
-	Keywords     []string // Keywords to look for (e.g., ["auth", "login", "user"])
+	TableNames    []string // Common table names (e.g., ["users", "sessions"])
+	Keywords      []string // Keywords to look for (e.g., ["auth", "login", "user"])
 }
 
 // TableRelationship represents a relationship between tables
@@ -41,7 +41,7 @@ type DiscoveryOptions struct {
 
 // ValidationResult represents domain validation feedback
 type ValidationResult struct {
-	IsValid  bool     // Whether the domain is valid
-	Warnings []string // Warning messages
+	IsValid     bool     // Whether the domain is valid
+	Warnings    []string // Warning messages
 	Suggestions []string // Suggestions for improvement
 }

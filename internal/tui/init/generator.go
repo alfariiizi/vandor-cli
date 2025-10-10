@@ -79,8 +79,28 @@ func GenerateProject(config ProjectConfig) error {
 
 // initializeBaseTemplate creates the base directory structure
 func initializeBaseTemplate(projectDir string, config ProjectConfig) error {
-	// Get the template base path (relative to the vandor CLI project)
+	// Try GitHub template first, fallback to local if needed
 	templateBasePath := "../../vandor-template-base"
+
+	// Check if local template exists
+	if _, err := os.Stat(templateBasePath); os.IsNotExist(err) {
+		// Local template doesn't exist, use GitHub template
+		// Clone from GitHub to a temp directory
+		tempDir, err := os.MkdirTemp("", "vandor-template-*")
+		if err != nil {
+			return fmt.Errorf("failed to create temp directory: %w", err)
+		}
+		defer os.RemoveAll(tempDir)
+
+		// Clone the template repository
+		gitURL := "https://github.com/alfariiizi/vandor-template-base.git"
+		cmd := exec.Command("git", "clone", "--depth=1", gitURL, tempDir)
+		if err := cmd.Run(); err != nil {
+			return fmt.Errorf("failed to clone template from %s: %w (is git installed?)", gitURL, err)
+		}
+
+		templateBasePath = tempDir
+	}
 
 	// Use the existing InitProject function from generators package
 	opts := generators.InitProjectOptions{
@@ -96,6 +116,15 @@ func initializeBaseTemplate(projectDir string, config ProjectConfig) error {
 
 // initializeGoModule initializes the Go module
 func initializeGoModule(projectDir, modulePath string) error {
+	// Check if go.mod already exists (from template)
+	goModPath := filepath.Join(projectDir, "go.mod")
+	if _, err := os.Stat(goModPath); err == nil {
+		// go.mod exists, skip initialization
+		// The template should have already set the correct module path
+		return nil
+	}
+
+	// Initialize new go.mod
 	cmd := exec.Command("go", "mod", "init", modulePath)
 	cmd.Dir = projectDir
 	return cmd.Run()

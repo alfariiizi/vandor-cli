@@ -74,9 +74,9 @@ type Package struct {
 
 // PackageConfig defines configuration structure for a package
 type PackageConfig struct {
-	StructName  string `yaml:"struct_name"`  // Config struct name
-	YamlKey     string `yaml:"yaml_key"`     // Key in config.yaml
-	Description string `yaml:"description"`  // Config description
+	StructName  string `yaml:"struct_name"` // Config struct name
+	YamlKey     string `yaml:"yaml_key"`    // Key in config.yaml
+	Description string `yaml:"description"` // Config description
 }
 
 // PackageCLI defines CLI commands for a package

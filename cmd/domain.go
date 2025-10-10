@@ -7,7 +7,6 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/alfariiizi/vandor-cli/internal/discovery"
-	"github.com/alfariiizi/vandor-cli/internal/generators"
 	"github.com/alfariiizi/vandor-cli/internal/theme"
 )
 
@@ -22,31 +21,6 @@ var domainCmd = &cobra.Command{
 	Use:   "domain",
 	Short: "Domain management commands",
 	Long:  `Commands for creating, discovering, and managing domains`,
-}
-
-var addDomainCmd = &cobra.Command{
-	Use:   "add [domain-name]",
-	Short: "Add a new domain to the project",
-	Long: `Create a new domain with hexagonal architecture structure.
-
-The domain name should represent a business capability, not a database table.
-Examples: identity, catalog, order, billing
-
-Good domain names:
-  - identity (not 'user')
-  - catalog (not 'product')
-  - order (not 'orders')
-
-Bad domain names:
-  - user_crud
-  - product_table
-  - data_model`,
-	Args: cobra.ExactArgs(1),
-	Run: func(cmd *cobra.Command, args []string) {
-		if err := runAddDomain(args[0]); err != nil {
-			er(err)
-		}
-	},
 }
 
 var discoverDomainsCmd = &cobra.Command{
@@ -89,14 +63,8 @@ func init() {
 	rootCmd.AddCommand(domainCmd)
 
 	// Add subcommands
-	domainCmd.AddCommand(addDomainCmd)
 	domainCmd.AddCommand(discoverDomainsCmd)
 	domainCmd.AddCommand(validateDomainCmd)
-
-	// Flags for add domain
-	addDomainCmd.Flags().StringSliceVar(&domainTables, "tables", []string{}, "Database tables for this domain")
-	addDomainCmd.Flags().StringVar(&domainDescription, "description", "", "Description of what this domain does")
-	addDomainCmd.Flags().BoolVar(&domainValidate, "validate", true, "Validate domain before creation")
 
 	// Flags for discover
 	discoverDomainsCmd.Flags().StringSliceVar(&domainTables, "tables", []string{}, "List of database tables to analyze")
@@ -105,84 +73,6 @@ func init() {
 	// Flags for validate
 	validateDomainCmd.Flags().StringSliceVar(&domainTables, "tables", []string{}, "Tables in this domain")
 	validateDomainCmd.MarkFlagRequired("tables")
-}
-
-// runAddDomain creates a new domain
-func runAddDomain(domainName string) error {
-	styles := theme.GetCurrentStyles()
-
-	fmt.Println(styles.Title.Render("🏗️  Creating Domain"))
-	fmt.Println()
-
-	// Validate if requested
-	if domainValidate && len(domainTables) > 0 {
-		validationResult := discovery.ValidateDomain(domainName, domainTables)
-
-		// Show warnings
-		if len(validationResult.Warnings) > 0 {
-			fmt.Println(styles.Warning.Render("⚠️  Validation Warnings:"))
-			for _, warning := range validationResult.Warnings {
-				fmt.Println(styles.Item.Render(fmt.Sprintf("  %s", warning)))
-			}
-			fmt.Println()
-		}
-
-		// Show suggestions
-		if len(validationResult.Suggestions) > 0 {
-			fmt.Println(styles.Info.Render("💡 Suggestions:"))
-			for _, suggestion := range validationResult.Suggestions {
-				fmt.Println(styles.Item.Render(fmt.Sprintf("  %s", suggestion)))
-			}
-			fmt.Println()
-		}
-
-		// Check if valid
-		if !validationResult.IsValid {
-			return fmt.Errorf("domain validation failed")
-		}
-
-		// Ask for confirmation if warnings exist
-		if len(validationResult.Warnings) > 0 {
-			fmt.Print(styles.Item.Render("Continue anyway? [y/N]: "))
-			var response string
-			fmt.Scanln(&response)
-			if strings.ToLower(strings.TrimSpace(response)) != "y" {
-				fmt.Println(styles.Info.Render("Domain creation cancelled"))
-				return nil
-			}
-			fmt.Println()
-		}
-	}
-
-	// Display configuration
-	fmt.Println(styles.Item.Render(fmt.Sprintf("Domain name:  %s", domainName)))
-	if domainDescription != "" {
-		fmt.Println(styles.Item.Render(fmt.Sprintf("Description:  %s", domainDescription)))
-	}
-	if len(domainTables) > 0 {
-		fmt.Println(styles.Item.Render(fmt.Sprintf("Tables:       %s", strings.Join(domainTables, ", "))))
-	}
-	fmt.Println()
-
-	// Generate domain
-	fmt.Println(styles.Info.Render("✨ Generating domain structure..."))
-
-	if err := generators.GenerateDomain(domainName); err != nil {
-		fmt.Println(styles.Error.Render(fmt.Sprintf("❌ Failed to generate domain: %v", err)))
-		return err
-	}
-
-	fmt.Println(styles.Success.Render("✅ Domain created successfully!"))
-	fmt.Println()
-
-	// Show next steps
-	fmt.Println(styles.Item.Render("📚 Next steps:"))
-	fmt.Println(styles.Item.Render(fmt.Sprintf("  1. Define entities in internal/domain/%s/core/entity/", domainName)))
-	fmt.Println(styles.Item.Render(fmt.Sprintf("  2. Create use cases in internal/domain/%s/application/", domainName)))
-	fmt.Println(styles.Item.Render("  3. Implement repository adapter in internal/adapter/storage/"))
-	fmt.Println(styles.Item.Render("  4. Add HTTP handlers in internal/adapter/http/"))
-
-	return nil
 }
 
 // runDiscoverDomains discovers domain suggestions

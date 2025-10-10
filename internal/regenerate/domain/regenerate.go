@@ -29,7 +29,8 @@ type DomainRegistryData struct {
 }
 
 func RegenerateDomain() error {
-	domainsPath := filepath.Join("internal", "core", "domain", "model")
+	// New structure: internal/domain/
+	domainsPath := filepath.Join("internal", "domain")
 
 	// Discover all domain files
 	domains, err := discoverDomains(domainsPath)
@@ -52,7 +53,7 @@ func RegenerateDomain() error {
 	}
 
 	// Generate domain registry
-	registryPath := filepath.Join("internal", "core", "domain", "domain.go")
+	registryPath := filepath.Join("internal", "domain", "registry.go")
 	if err := generateDomainRegistry(data, registryPath); err != nil {
 		return fmt.Errorf("error generating domain registry: %w", err)
 	}
@@ -99,22 +100,49 @@ func discoverDomains(domainsPath string) ([]DomainInfo, error) {
 }
 
 func extractDomainInfo(node *ast.File, filePath string) *DomainInfo {
+	// NEW: Look for Repository or Service interfaces (new template pattern)
+	var foundRepository, foundService bool
+	var domainName string
+
+	ast.Inspect(node, func(n ast.Node) bool {
+		if typeSpec, ok := n.(*ast.TypeSpec); ok {
+			name := typeSpec.Name.Name
+			// Look for XxxRepository or XxxService interfaces
+			if strings.HasSuffix(name, "Repository") {
+				foundRepository = true
+				domainName = strings.TrimSuffix(name, "Repository")
+			} else if strings.HasSuffix(name, "Service") && !strings.HasPrefix(name, "New") {
+				foundService = true
+				if domainName == "" {
+					domainName = strings.TrimSuffix(name, "Service")
+				}
+			}
+		}
+		return true
+	})
+
+	// If we found either Repository or Service interface, we have a domain
+	if (foundRepository || foundService) && domainName != "" {
+		return &DomainInfo{
+			Name:        domainName,
+			LowerName:   strings.ToLower(domainName),
+			PackageName: "domain",
+		}
+	}
+
+	// OLD PATTERN: Fallback to old structure for backward compatibility
 	var domainStruct *ast.TypeSpec
 	var newDomainFunc *ast.FuncDecl
 
-	// Look for domain struct and New function
 	ast.Inspect(node, func(n ast.Node) bool {
 		switch x := n.(type) {
 		case *ast.TypeSpec:
-			// Look for struct type
 			if structType, ok := x.Type.(*ast.StructType); ok {
-				// Check if it embeds db.SomeType
 				if hasDBEmbedding(structType) {
 					domainStruct = x
 				}
 			}
 		case *ast.FuncDecl:
-			// Look for New*Domain function
 			if x.Name != nil && strings.HasPrefix(x.Name.Name, "New") && strings.HasSuffix(x.Name.Name, "Domain") {
 				newDomainFunc = x
 			}
@@ -122,7 +150,6 @@ func extractDomainInfo(node *ast.File, filePath string) *DomainInfo {
 		return true
 	})
 
-	// If we found both struct and New function, extract domain info
 	if domainStruct != nil && newDomainFunc != nil {
 		domainName := domainStruct.Name.Name
 		return &DomainInfo{

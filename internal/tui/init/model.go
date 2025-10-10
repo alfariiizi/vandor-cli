@@ -20,11 +20,11 @@ const (
 
 // Preset represents a project preset configuration
 type Preset struct {
-	Name         string
-	DisplayName  string
-	Description  string
-	Architecture string   // hexagonal, eda, clean, minimal
-	Components   []string // VPKG packages to install
+	Name          string
+	DisplayName   string
+	Description   string
+	Architecture  string   // hexagonal, eda, clean, minimal
+	Components    []string // VPKG packages to install
 	ExampleDomain string   // Example domain name (empty = no example)
 }
 
@@ -60,9 +60,9 @@ type Model struct {
 
 // GenerationStep represents a single step in the project generation process
 type GenerationStep struct {
-	Name     string
-	Done     bool
-	Error    error
+	Name  string
+	Done  bool
+	Error error
 }
 
 // GenerationCompleteMsg is sent when project generation is complete

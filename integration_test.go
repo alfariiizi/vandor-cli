@@ -153,8 +153,8 @@ func TestMultiStrategyMerging(t *testing.T) {
 		Tables:        tables,
 		MinConfidence: 0.5,
 		MaxDomains:    10,
-		UsePatterns:   true,  // Will match "users", "sessions" to identity
-		UseHeuristics: true,  // Will group "user_*" tables
+		UsePatterns:   true, // Will match "users", "sessions" to identity
+		UseHeuristics: true, // Will group "user_*" tables
 	}
 
 	suggestions := discovery.DiscoverDomains(opts)

@@ -11,21 +11,21 @@ type ErrorCode string
 
 const (
 	// Validation errors
-	ErrCodeValidation     ErrorCode = "VALIDATION_ERROR"
-	ErrCodeInvalidInput   ErrorCode = "INVALID_INPUT"
-	ErrCodeInvalidFormat  ErrorCode = "INVALID_FORMAT"
-	ErrCodeMissingField   ErrorCode = "MISSING_FIELD"
-	ErrCodeInvalidName    ErrorCode = "INVALID_NAME"
-	ErrCodeEmptyValue     ErrorCode = "EMPTY_VALUE"
+	ErrCodeValidation    ErrorCode = "VALIDATION_ERROR"
+	ErrCodeInvalidInput  ErrorCode = "INVALID_INPUT"
+	ErrCodeInvalidFormat ErrorCode = "INVALID_FORMAT"
+	ErrCodeMissingField  ErrorCode = "MISSING_FIELD"
+	ErrCodeInvalidName   ErrorCode = "INVALID_NAME"
+	ErrCodeEmptyValue    ErrorCode = "EMPTY_VALUE"
 
 	// File system errors
-	ErrCodeFileNotFound   ErrorCode = "FILE_NOT_FOUND"
-	ErrCodeDirNotFound    ErrorCode = "DIR_NOT_FOUND"
-	ErrCodeFileExists     ErrorCode = "FILE_EXISTS"
-	ErrCodeDirExists      ErrorCode = "DIR_EXISTS"
-	ErrCodeReadFailed     ErrorCode = "READ_FAILED"
-	ErrCodeWriteFailed    ErrorCode = "WRITE_FAILED"
-	ErrCodePermission     ErrorCode = "PERMISSION_DENIED"
+	ErrCodeFileNotFound ErrorCode = "FILE_NOT_FOUND"
+	ErrCodeDirNotFound  ErrorCode = "DIR_NOT_FOUND"
+	ErrCodeFileExists   ErrorCode = "FILE_EXISTS"
+	ErrCodeDirExists    ErrorCode = "DIR_EXISTS"
+	ErrCodeReadFailed   ErrorCode = "READ_FAILED"
+	ErrCodeWriteFailed  ErrorCode = "WRITE_FAILED"
+	ErrCodePermission   ErrorCode = "PERMISSION_DENIED"
 
 	// Project errors
 	ErrCodeNotInitialized ErrorCode = "NOT_INITIALIZED"
@@ -40,24 +40,24 @@ const (
 	ErrCodeTimeout        ErrorCode = "TIMEOUT"
 
 	// Template errors
-	ErrCodeTemplateError  ErrorCode = "TEMPLATE_ERROR"
-	ErrCodeParseError     ErrorCode = "PARSE_ERROR"
-	ErrCodeRenderError    ErrorCode = "RENDER_ERROR"
+	ErrCodeTemplateError ErrorCode = "TEMPLATE_ERROR"
+	ErrCodeParseError    ErrorCode = "PARSE_ERROR"
+	ErrCodeRenderError   ErrorCode = "RENDER_ERROR"
 
 	// Generation errors
 	ErrCodeGenerationFailed ErrorCode = "GENERATION_FAILED"
 	ErrCodeSyncFailed       ErrorCode = "SYNC_FAILED"
 
 	// VPKG errors
-	ErrCodePackageNotFound  ErrorCode = "PACKAGE_NOT_FOUND"
-	ErrCodePackageExists    ErrorCode = "PACKAGE_EXISTS"
-	ErrCodeInstallFailed    ErrorCode = "INSTALL_FAILED"
-	ErrCodeRemoveFailed     ErrorCode = "REMOVE_FAILED"
-	ErrCodeRegistryFailed   ErrorCode = "REGISTRY_FAILED"
+	ErrCodePackageNotFound ErrorCode = "PACKAGE_NOT_FOUND"
+	ErrCodePackageExists   ErrorCode = "PACKAGE_EXISTS"
+	ErrCodeInstallFailed   ErrorCode = "INSTALL_FAILED"
+	ErrCodeRemoveFailed    ErrorCode = "REMOVE_FAILED"
+	ErrCodeRegistryFailed  ErrorCode = "REGISTRY_FAILED"
 
 	// Internal errors
-	ErrCodeInternal       ErrorCode = "INTERNAL_ERROR"
-	ErrCodeUnknown        ErrorCode = "UNKNOWN_ERROR"
+	ErrCodeInternal ErrorCode = "INTERNAL_ERROR"
+	ErrCodeUnknown  ErrorCode = "UNKNOWN_ERROR"
 )
 
 // VandorError represents a structured error with context and suggestions

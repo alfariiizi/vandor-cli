@@ -9,10 +9,13 @@ import (
 
 // HexagonalDomainData holds data for hexagonal domain generation
 type HexagonalDomainData struct {
-	ModuleName  string // e.g., github.com/example/myproject
-	DomainName  string // e.g., order (lowercase)
-	EntityName  string // e.g., Order (PascalCase)
-	TableName   string // e.g., orders (plural, lowercase)
+	ModuleName string // e.g., github.com/example/myproject
+	Name       string // e.g., Order (PascalCase) - maps to {{.Name}} in templates
+	LowerName  string // e.g., order (lowercase) - maps to {{.LowerName}} in templates
+	TableName  string // e.g., orders (plural, lowercase)
+	// Legacy fields for backwards compatibility (deprecated, use Name/LowerName)
+	DomainName string // same as LowerName
+	EntityName string // same as Name
 }
 
 // HexagonalUseCaseData holds data for use case generation
@@ -39,11 +42,22 @@ type HexagonalHandlerData struct {
 
 // GenerateHexagonalDomain generates a complete hexagonal domain structure
 func GenerateHexagonalDomain(templateDir, projectDir string, data HexagonalDomainData) error {
+	// Normalize data - ensure both old and new field names are set
+	if data.Name == "" && data.EntityName != "" {
+		data.Name = data.EntityName
+	}
+	if data.LowerName == "" && data.DomainName != "" {
+		data.LowerName = data.DomainName
+	}
+	// Set legacy fields for backwards compatibility
+	data.DomainName = data.LowerName
+	data.EntityName = data.Name
+
 	// Domain template path
 	domainTemplatePath := filepath.Join(templateDir, "domain-template")
 
 	// Target domain path
-	domainPath := filepath.Join(projectDir, "internal", "domain", data.DomainName)
+	domainPath := filepath.Join(projectDir, "internal", "domain", data.LowerName)
 
 	// Create domain directory
 	if err := os.MkdirAll(domainPath, 0755); err != nil {
@@ -97,12 +111,15 @@ func processHexagonalTemplate(srcPath, destPath string, data HexagonalDomainData
 		return fmt.Errorf("failed to read template: %w", err)
 	}
 
-	// Replace template variables
+	// Replace template variables (support both old and new field names)
 	result := string(content)
 	result = strings.ReplaceAll(result, "{{.ModuleName}}", data.ModuleName)
-	result = strings.ReplaceAll(result, "{{.DomainName}}", data.DomainName)
-	result = strings.ReplaceAll(result, "{{.EntityName}}", data.EntityName)
+	result = strings.ReplaceAll(result, "{{.Name}}", data.Name)
+	result = strings.ReplaceAll(result, "{{.LowerName}}", data.LowerName)
 	result = strings.ReplaceAll(result, "{{.TableName}}", data.TableName)
+	// Legacy field names (deprecated but still supported)
+	result = strings.ReplaceAll(result, "{{.DomainName}}", data.LowerName)
+	result = strings.ReplaceAll(result, "{{.EntityName}}", data.Name)
 
 	// Write to destination
 	if err := os.WriteFile(destPath, []byte(result), 0644); err != nil {

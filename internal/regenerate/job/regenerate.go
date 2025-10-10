@@ -2,21 +2,15 @@ package job
 
 import (
 	"fmt"
-	"os"
-	"os/exec"
+
+	"github.com/alfariiizi/vandor-cli/internal/generators"
 )
 
 func RegenerateJob() error {
-	// For now, execute the original command
-	// TODO: Implement native Go regeneration logic
-	cmd := exec.Command("go", "run", "./cmd/job/cmd-regenerate-job/main.go")
-	cmd.Stdout = os.Stdout
-	cmd.Stderr = os.Stderr
-
-	if err := cmd.Run(); err != nil {
+	// Use native Go regeneration logic
+	if err := generators.GenerateJobRegistry(); err != nil {
 		return fmt.Errorf("failed to regenerate jobs: %w", err)
 	}
 
-	fmt.Printf("✅ Successfully regenerated jobs\n")
 	return nil
 }

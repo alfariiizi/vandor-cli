@@ -7,6 +7,8 @@ import (
 	"github.com/alfariiizi/vandor-cli/internal/templates"
 )
 
+// Note: templates import is still needed for usecase and service commands
+
 // AddDomainCommand implements the add domain functionality
 type AddDomainCommand struct{}
 
@@ -22,14 +24,8 @@ func (c *AddDomainCommand) Execute(ctx *CommandContext) error {
 	name := ctx.Args[0]
 	_, _ = fmt.Fprintf(ctx.Stdout, "Creating new domain: %s\n", name)
 
-	// Create new domain using embedded template system
-	templateManager := templates.NewTemplateManager()
-	config := templates.TemplateConfig{
-		ComponentType: "domain",
-		Name:          name,
-	}
-
-	if err := templateManager.Generate(config); err != nil {
+	// Create new domain using hexagonal architecture generator
+	if err := generators.GenerateDomain(name); err != nil {
 		return fmt.Errorf("failed to create domain: %w", err)
 	}
 
